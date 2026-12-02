@@ -381,7 +381,8 @@ then
    echo "------"
    echo
    if command -v rpi-eeprom-update > /dev/null; then
-      sudo rpi-eeprom-update
+      # Exits 1 when an update is available, which is not a raspinfo failure
+      sudo rpi-eeprom-update || :
    else
       echo "rpi-eeprom-update not found"
    fi

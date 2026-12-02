@@ -1060,7 +1060,7 @@ static inline bool irq_has_shared_handler(uint num)
 
 static inline irq_handler_t irq_get_exclusive_handler(uint num)
 {
-    return (void *)irq_get_handler(num);
+    return irq_get_handler(num);
 }
 
 static inline void pio_set_irqn_source_mask_enabled(PIO pio, uint irq_index,

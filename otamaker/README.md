@@ -72,9 +72,10 @@ options:
   -s SIGNATURE, --signature SIGNATURE
                         add the signature line(s) in this file to the manifest
                         signature - may be repeated
-  -f, --force           allow an unsupported manifest format, or payload types
+  -f, --force           allow an unsupported manifest format, payload types
                         which need a manifest in a legacy or transitional
-                        artefact, e.g. to test applicators
+                        artefact, or tmpfiles after the last script, e.g. to
+                        test applicators
   --signed-data FILE    write the data to be signed to this file, and stop
   --print-pubkey KEY    print the trusted keys line (and key id) for this key,
                         and stop
@@ -184,7 +185,8 @@ The following payload types are recognised:
   includes `dtoverlay=nospi10`.
 * `script` - a program to run on the device. See [Scripts](#scripts).
 * `tmpfile` - another file to be copied to the device for the duration of the
-  update, for use by scripts. It must appear before the scripts which use it.
+  update, for use by scripts. It must appear before the scripts which use it -
+  see [Payload order](#payload-order).
 * `tar` - a tar archive to be extracted on the device. See
   [Tar payloads](#tar-payloads).
 * `hashlist` - added by otamaker for payloads which are hashed in chunks.
@@ -425,6 +427,28 @@ with no parameters, from within the scratch directory, so they can refer to
 earlier payloads without paths. A script runs only once all of it has been
 downloaded and checked, unless a legacy artefact overrides that with
 `pre_checksum: yes`.
+
+### Payload order
+
+Payloads are installed in the order they are listed, and in a manifest (or
+transitional) artefact each script is run as soon as it has arrived and been
+checked, before any later payloads have been downloaded. A script can
+therefore only use the tmpfiles listed _before_ it:
+
+```yaml
+  payloads:
+  - name: installdata.tgz     # Downloaded first...
+    type: tmpfile
+  - name: installer           # ...so the installer can use it
+    type: script
+```
+
+Legacy artefacts ran scripts only after the whole artefact had been downloaded
+and checked, so a contents file which lists a tmpfile after the script which
+uses it may have worked before, but no longer does: the script runs without
+it. otamaker reports an error for a tmpfile with no script after it, unless
+`-f` is given (it is only a warning for a legacy artefact). It can't tell which
+script uses which tmpfile, so with several scripts, check the order yourself.
 
 The simplest script which uses a tmpfile would be something like:
 

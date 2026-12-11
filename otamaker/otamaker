@@ -296,8 +296,9 @@ def main():
                         help='add the signature line(s) in this file to the manifest signature - may be repeated',
                         action='append', default=[])
     parser.add_argument('-f', '--force',
-                        help='allow an unsupported manifest format, or payload types which need a manifest '
-                             'in a legacy or transitional artefact, e.g. to test applicators',
+                        help='allow an unsupported manifest format, payload types which need a manifest '
+                             'in a legacy or transitional artefact, or tmpfiles after the last script, '
+                             'e.g. to test applicators',
                         action='store_true')
     parser.add_argument('--signed-data',
                         help='write the data to be signed to this file, and stop',
@@ -494,6 +495,22 @@ def main():
                 print(f"* {'warning' if args.force else 'error'}: payload {g['name']}: "
                       f"{g['type']} payloads need a manifest-only artefact (-m)")
                 if not args.force:
+                    errors += 1
+
+        # Payloads are installed in order, and a manifest artefact runs each
+        # script as soon as it has arrived, so a tmpfile is only of use to the
+        # scripts after it. A legacy artefact runs scripts once the whole
+        # artefact has been checked, so there the order matters less, but a
+        # transitional artefact is also installed as a manifest one.
+        script_idxs = [i for i, g in enumerate(groups) if g['type'] == 'script']
+        last_script = script_idxs[-1] if script_idxs else -1
+        for g in groups[last_script + 1:]:
+            if g['type'] == 'tmpfile':
+                fatal = args.manifest and not args.force
+                print(f"* {'error' if fatal else 'warning'}: tmpfile {g['name']} "
+                      f"is not followed by a script, so no script can use it - "
+                      f"tmpfiles must come before the scripts which use them")
+                if fatal:
                     errors += 1
 
         # A legacy artefact has no manifest, so no format

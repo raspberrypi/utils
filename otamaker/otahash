@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""
+Print the mhash of an existing OTA artefact.
+Usage: otahash <artefact>...
+
+The mhash is the SHA256 of the artefact's manifest, by which manifest and
+transitional artefacts are published. A legacy artefact has no manifest, and
+so no mhash.
+"""
+
+# Author: Phil Elwell <phil@raspberrypi.com>
+# Copyright (c) 2026, Raspberry Pi Ltd.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions, and the following disclaimer,
+#    without modification.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+# 3. The names of the above-listed copyright holders may not be used
+#    to endorse or promote products derived from this software without
+#    specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+# IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+# THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+# PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+# PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+# LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+# NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+import sys
+import argparse
+import hashlib
+import subprocess
+import tarfile
+
+MANIFEST_FILE = '_manifest_.yaml'
+
+def manifest_sha256(path):
+    """Return the SHA256 of the artefact's manifest, or None if it has none"""
+    # The manifest is near the start, so stream the archive and stop there
+    proc = subprocess.Popen(['zstd', '-dcq', path], stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE)
+    digest = None
+    try:
+        with tarfile.open(fileobj=proc.stdout, mode='r|') as tar:
+            for member in tar:
+                if member.name.lstrip('./') == MANIFEST_FILE and member.isfile():
+                    digest = hashlib.sha256(tar.extractfile(member).read()).hexdigest()
+                    break
+    except tarfile.TarError as e:
+        proc.stdout.close()
+        if proc.wait() != 0:
+            e = proc.stderr.read().decode(errors='replace').strip()
+        raise ValueError(f'not a valid artefact ({e})')
+    if digest:
+        proc.kill()
+        proc.wait()
+        return digest
+    proc.stdout.read()
+    if proc.wait() != 0:
+        raise ValueError(proc.stderr.read().decode(errors='replace').strip())
+    return None
+
+def main():
+    parser = argparse.ArgumentParser(
+        description='Print the mhash (manifest hash) of OTA artefacts')
+    parser.add_argument('artefacts', nargs='+', metavar='artefact',
+                        help='artefact (.tar.zst) to hash')
+    args = parser.parse_args()
+
+    status = 0
+    for artefact in args.artefacts:
+        try:
+            mhash = manifest_sha256(artefact)
+        except (OSError, ValueError) as e:
+            print(f"* error: '{artefact}': {e}", file=sys.stderr)
+            status = 1
+            continue
+        if not mhash:
+            print(f"* error: '{artefact}': no manifest (a legacy artefact?)",
+                  file=sys.stderr)
+            status = 1
+            continue
+        # Like sha256sum, so that the output can be compared or checked
+        print(f'{mhash}  {artefact}')
+    sys.exit(status)
+
+if __name__ == '__main__':
+    main()

@@ -5,8 +5,8 @@ Usage: otamaker [<options>] <contents file> [<outfile>]
 
 Each payload is read from the file named by its 'source:' key, or by a comment
 on its 'name:' line (the older form), or failing both by its name. Paths are
-relative to the current directory, or to -C <dir>. 'source:'
-is dropped from the copy of the contents in the artefact. If SOURCE_DATE_EPOCH
+relative to the current directory, or to -C <dir>. 'source:' and comments
+are dropped from the copy of the contents in the artefact. If SOURCE_DATE_EPOCH
 is set in the environment, the archive members are given that mtime.
 
 -t builds a transitional artefact, which applicators can install either as a
@@ -351,6 +351,9 @@ def main():
         for raw_line in lines:
             line = raw_line.rstrip('\r\n')
             comment = None
+            if line.lstrip().startswith('#'):
+                # A whole-line comment is dropped from the embedded copy
+                continue
             if '#' in line:
                 m = re.match(r'^([^#]+?)\s*#\s*(.*)$', line)
                 if m:

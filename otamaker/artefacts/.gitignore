@@ -1,0 +1,7 @@
+# Build outputs
+*.tar.zst
+*.sha256sum
+CMakeCache.txt
+CMakeFiles/
+Makefile
+cmake_install.cmake

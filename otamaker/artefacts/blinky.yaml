@@ -1,0 +1,8 @@
+artefact:
+  name: blinky
+  version: 1.0
+  device_type: rpi
+
+  payloads:
+  - name: blinky
+    type: script

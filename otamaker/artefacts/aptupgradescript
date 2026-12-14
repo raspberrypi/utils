@@ -1,0 +1,16 @@
+#!/bin/sh
+export DEBIAN_FRONTEND=noninteractive
+apt update
+if apt -y -o DPKG::Options::="--force-confdef" -o DPKG::Options::="--force-confold" upgrade > output.txt; then
+    if [ -r /var/run/reboot-required ]; then
+        echo Rebooting to finish the upgrade
+        exit 2 # EXIT_REBOOT
+    fi
+else
+    echo Upgrade failed:
+    echo
+    cat output.txt
+    exit 1 # EXIT_FAILURE
+fi
+echo Upgrade complete
+exit 0 # EXIT_SUCCESS

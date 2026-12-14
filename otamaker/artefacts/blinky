@@ -1,0 +1,10 @@
+#!/bin/bash
+LED=/sys/class/leds/ACT/trigger
+OLD_TRIGGER=$(cut -d'[' -f2 $LED | cut -d']' -f1)
+for i in {1..8}; do
+    echo default-on > $LED
+    sleep 0.1
+    echo none > $LED
+    sleep 0.1
+done
+echo $OLD_TRIGGER > $LED

@@ -7,6 +7,9 @@ what they can contain, and how a device decides whether to accept them.
 On the device, updates are applied by the `rpi-connect-ota` package. Some
 features need a recent version of it; where that matters, the version is given.
 
+Some ready-made example artefacts, including `blinky` below, are in
+[artefacts](artefacts/README.md), along with their mhashes.
+
 **Contents**
 
 - [Installing otamaker](#installing-otamaker)
@@ -525,7 +528,7 @@ Contents:
 
 Artefact: blinky.tar.zst
 SHA256:   9fbb02297d0229893b61a44559737e462c94ceeb109e263cca45704caf0064c2 (whole artefact)
-SHA256:   637c1526b9df4200f960fdf31f14f3496e5205b0a0dc9a651c508fcc5fca1a58 (manifest)
+SHA256:   f046892274f035830f88b705d15ab26d72d7130eb7878ee10fa8d2755edd8bbe (manifest)
 ```
 
 The contents file, although it was called `blinky.yaml`, has become

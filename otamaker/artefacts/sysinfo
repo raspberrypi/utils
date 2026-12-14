@@ -1,0 +1,37 @@
+#!/bin/sh
+# Report the installed versions of Raspberry Pi Connect and Remote Update,
+# followed by the output of raspinfo.
+
+# Only stdout is reported, so include any errors with it
+exec 2>&1
+
+pkg_version() {
+    info=$(dpkg-query -W -f='${Status}|${Version}' "$1" 2>/dev/null)
+    case "$info" in
+        "install ok installed|"*) echo "${info#*|}" ;;
+    esac
+}
+
+echo "Package versions:"
+for pkg in rpi-connect rpi-connect-lite rpi-connect-ota; do
+    ver=$(pkg_version "$pkg")
+    if [ -n "$ver" ]; then
+        echo "  $pkg: $ver"
+    elif [ "$pkg" != rpi-connect-lite ]; then
+        # rpi-connect-lite is only of interest when installed
+        echo "  $pkg: not installed"
+    fi
+done
+echo
+
+if command -v raspinfo > /dev/null; then
+    echo "raspinfo:"
+    echo
+    raspinfo
+else
+    echo "raspinfo is not installed"
+fi
+
+# raspinfo can return non-zero for things that aren't failures (e.g. an
+# available bootloader update), so this always succeeds
+exit 0

@@ -1,0 +1,8 @@
+artefact:
+  name: sysinfo
+  version: 1.0
+  device_type: rpi
+
+  payloads:
+  - name: sysinfo
+    type: script

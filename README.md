@@ -24,6 +24,8 @@ A collection of scripts and simple applications
     the submission of bug reports.
 * [rpieepromab](rpieepromab/) - A tool to update and manage the AB EEPROM partitions
     on a device in the Pi 5 family.
+* [rpierrorlog](rpierrorlog/) - A tool to read and clear the fatal boot errors
+    that the bootloader logs in the SPI EEPROM on a device in the Pi 5 family.
 * [rpifwcrypto](rpifwcrypto/) - A command line application and shared library for the
     firmware cryptography service. Intended for use with Raspberry Pi Connect and
     secure-boot provisioner.

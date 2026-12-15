@@ -429,15 +429,23 @@ static GPIO_CHIP_INSTANCE_T *gpio_add_chip_instance(const char *dtnode, const ch
     const GPIO_CHIP_T *chip;
     uint64_t phys_addr;
     char *compatible;
+    size_t len = 0;
+    size_t pos;
 
-    compatible = dt_read_prop(dtnode, "compatible", NULL);
+    compatible = dt_read_prop(dtnode, "compatible", &len);
     if (!compatible)
     {
         sprintf(pathbuf, "%s/..", dtnode);
-        compatible = dt_read_prop(pathbuf, "compatible", NULL);
+        compatible = dt_read_prop(pathbuf, "compatible", &len);
     }
 
-    chip = gpio_find_chip(compatible);
+    // The compatible property is a list of NUL-terminated strings - try them all
+    chip = NULL;
+    if (compatible && compatible[len - 1] == '\0') {
+        for (pos = 0; !chip && pos < len;
+            pos += strnlen(compatible + pos, len - pos) + 1)
+            chip = gpio_find_chip(compatible + pos);
+    }
     dt_free(compatible);
 
     // Skip unknown gpio chips

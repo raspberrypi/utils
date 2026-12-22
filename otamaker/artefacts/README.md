@@ -32,7 +32,7 @@ Contents:
   aptupgradescript
 
 Artefact: .../artefacts/aptupgrade.tar.zst
-SHA256:   97b21166f85e3f3584e6214423f4deeb570dbe10de4ff6dd32c3e5ffd9d379c1 (manifest)
+SHA256:   7c688a6b5ace03b03c41dfd178db323e772bbf047404a3f4a164e7c407faafe7 (manifest)
 ...
 ```
 
@@ -44,7 +44,7 @@ each mhash is also written to `<name>.tar.zst.manifest.sha256sum`:
 
 ```
 $ grep . *.manifest.sha256sum
-aptupgrade.tar.zst.manifest.sha256sum:97b21166f85e3f3584e6214423f4deeb570dbe10de4ff6dd32c3e5ffd9d379c1
+aptupgrade.tar.zst.manifest.sha256sum:7c688a6b5ace03b03c41dfd178db323e772bbf047404a3f4a164e7c407faafe7
 blinky.tar.zst.manifest.sha256sum:f046892274f035830f88b705d15ab26d72d7130eb7878ee10fa8d2755edd8bbe
 sysinfo.tar.zst.manifest.sha256sum:5a3a445e22b2057c5ad33eef2ecb61c7ca93b6f283de2e7de93092f52deaddd0
 ```
@@ -71,10 +71,19 @@ state. Useful for finding out which of several devices is which. See
 
 ## aptupgrade
 
-Runs `apt update` and `apt upgrade`, upgrading every installed package to the
-latest version available from the device's configured repositories. If the
+Runs `apt update` and `apt full-upgrade`, upgrading the installed packages to
+the latest versions available from the device's configured repositories. If the
 upgrade leaves a reboot pending (`/var/run/reboot-required`), the device
-reboots to finish it. If it fails, the output of `apt upgrade` is reported.
+reboots to finish it.
+
+`full-upgrade` removes installed packages where that is needed to upgrade
+others, such as when a library is replaced by a new version with a different
+package name, and may also remove old kernels. Any packages which were removed
+or held back are reported, along with the totals. If the upgrade fails, the
+output of `apt full-upgrade` is reported instead.
+
+Any errors from `apt update` are reported, but don't stop the upgrade, so that
+one unreachable repository doesn't prevent upgrades from the others.
 
 When a package's configuration file has been changed locally and the package
 has a new version of it, the local version is kept, and the new version is
@@ -84,6 +93,10 @@ Configuration files which haven't been changed locally are updated as normal.
 | Version | mhash                                                              |
 |---------|--------------------------------------------------------------------|
 | 1.0     | `97b21166f85e3f3584e6214423f4deeb570dbe10de4ff6dd32c3e5ffd9d379c1` |
+| 1.1     | `7c688a6b5ace03b03c41dfd178db323e772bbf047404a3f4a164e7c407faafe7` |
+
+Version 1.0 used `apt upgrade`, which never removes a package and so holds back
+any upgrade which needs to, without reporting it.
 
 ## sysinfo
 

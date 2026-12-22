@@ -1,7 +1,7 @@
-# Run apt upgrade on a remote device
+# Run apt full-upgrade on a remote device
 artefact:
   name: aptupgrade
-  version: 1.0
+  version: 1.1
   device_type: rpi
 
   payloads:

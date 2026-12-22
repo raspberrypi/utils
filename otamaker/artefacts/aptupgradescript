@@ -1,7 +1,12 @@
 #!/bin/sh
 export DEBIAN_FRONTEND=noninteractive
-apt update
-if apt -y -o DPKG::Options::="--force-confdef" -o DPKG::Options::="--force-confold" upgrade > output.txt; then
+export LC_ALL=C # The summary below matches apt's English output
+# Only stdout is reported, so include any errors in it
+apt update 2>&1
+# Unlike upgrade, full-upgrade can remove packages where an upgrade needs it
+if apt -y -o DPKG::Options::="--force-confdef" -o DPKG::Options::="--force-confold" full-upgrade > output.txt 2>&1; then
+    # Report what was removed or held back, and the totals (for old and new apt)
+    awk '/^[^ ]/ { show = /^(REMOVING:|Not upgrading:|Summary:|The following packages (will be REMOVED|have been kept back):|[0-9]+ upgraded,)/ } show' output.txt
     if [ -r /var/run/reboot-required ]; then
         echo Rebooting to finish the upgrade
         exit 2 # EXIT_REBOOT

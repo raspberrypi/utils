@@ -16,7 +16,7 @@ Install the prerequisites with "sudo apt install cmake" - you need at least vers
 **Usage**
 
 ```
-usage: ovmerge [-h] [-b branch] [-B token] [-c] [-e] [-f] [-i] [-l] [-n] [-N] [-p] [-q] [-r] [-s] [-S n] [-t] [-T] [-w] [ovspec ...]
+usage: ovmerge [-h] [-b branch] [-B token] [-c] [-e] [-f] [-i] [--json-includes] [-l] [-n] [-N] [-p] [-q] [-r] [-s] [-S n] [-t] [-T] [-w] [ovspec ...]
 
 Merge DT overlay source files, flatten and sort .dts files, or display the include tree.
 
@@ -35,6 +35,8 @@ options:
   -e          Expand mode - list non-skipped lines in order of inclusion
   -f          Force some errors to be ignored
   -i          Show include hierarchy for each file
+  --json-includes
+              Show include hierarchy for each file as JSON
   -l          Like expand mode, but labels each line with source file
   -n          No .dts file header (just parsing .dtsi files)
   -N          Don't renumber overlay fragments (not guaranteed to work)

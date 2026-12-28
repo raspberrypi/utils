@@ -32,6 +32,7 @@
 # parser, and merge/apply engine live in ovmerge_engine.py.
 
 import argparse
+import json
 import re
 import sys
 
@@ -74,6 +75,8 @@ def run(argv):
                         help="Force some errors to be ignored")
     parser.add_argument('-i', dest='show_includes', action='store_true',
                         help="Show include hierarchy for each file")
+    parser.add_argument('--json-includes', dest='json_includes', action='store_true',
+                        help="Show include hierarchy for each file as JSON")
     parser.add_argument('-l', dest='expand_label', action='store_true',
                         help="Like expand mode, but labels each line with source file")
     parser.add_argument('-n', dest='no_dts', action='store_true',
@@ -157,7 +160,7 @@ def run(argv):
         dt = dtparse(ovname, S.no_dts)
         apply_params = overlay_rest.startswith(',')
 
-        if S.show_includes or S.expand:
+        if S.show_includes or S.json_includes or S.expand:
             continue
 
         model = get_prop_string(dt.root, 'model')
@@ -225,6 +228,10 @@ def run(argv):
             ovstrip(dt)
 
         overlays.append(dt)
+
+    if S.json_includes:
+        print(json.dumps(S.include_tree, indent=2))
+        sys.exit(S.retcode)
 
     if not overlays:
         sys.exit(0)

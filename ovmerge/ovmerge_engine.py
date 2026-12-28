@@ -88,6 +88,9 @@ class State:
         self.expand = False
         self.expand_label = False
         self.show_includes = False
+        self.json_includes = False
+        self.include_tree = []
+        self.include_stack = []
         self.pi_extras = False
         self.sort = False
         self.warnings = False
@@ -1473,6 +1476,13 @@ def read_tokens(filename, depth, defines):
 
     if S.show_includes:
         print("    " * depth + filename)
+    if S.json_includes:
+        inc_node = {'file': filename, 'includes': []}
+        if S.include_stack:
+            S.include_stack[-1]['includes'].append(inc_node)
+        else:
+            S.include_tree.append(inc_node)
+        S.include_stack.append(inc_node)
     if S.trace_parse:
         print(f"[read_tokens '{filename}']")
     if S.expand and not S.expand_label:
@@ -1656,6 +1666,9 @@ def read_tokens(filename, depth, defines):
 
     if S.expand and not S.expand_label:
         print(f"#### End of '{filename}'")
+
+    if S.json_includes:
+        S.include_stack.pop()
 
     return tokens
 
